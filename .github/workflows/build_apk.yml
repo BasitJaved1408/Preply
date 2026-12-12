@@ -1,0 +1,41 @@
+name: Build Preply Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Generate Android Gradle files
+        run: |
+          mkdir -p /tmp/flutter_template
+          flutter create --platforms=android --project-name preply /tmp/flutter_template
+          cp -rn /tmp/flutter_template/android .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload Preply APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Preply-Release-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
