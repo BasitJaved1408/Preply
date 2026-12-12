@@ -7,7 +7,7 @@ class PermissionService {
     final battery = await Permission.ignoreBatteryOptimizations.isGranted;
     final overlay = await Permission.systemAlertWindow.isGranted;
 
-    return {
+    return <String, bool>{
       'notifications': notification,
       'exactAlarm': exactAlarm,
       'battery': battery,
