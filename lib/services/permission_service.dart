@@ -1,13 +1,13 @@
 import 'package:permission_handler/permission_handler.dart';
 
 class PermissionService {
-  static Future> checkAllPermissions() async {
+  static Future<dynamic> checkAllPermissions() async {
     final notification = await Permission.notification.isGranted;
     final exactAlarm = await Permission.scheduleExactAlarm.isGranted;
     final battery = await Permission.ignoreBatteryOptimizations.isGranted;
     final overlay = await Permission.systemAlertWindow.isGranted;
 
-    return <String, bool>{
+    return {
       'notifications': notification,
       'exactAlarm': exactAlarm,
       'battery': battery,
