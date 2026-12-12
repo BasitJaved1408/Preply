@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/alarm_service.dart';
 import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/peachy_avatar.dart';
 import 'onboarding_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -32,8 +34,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   @override
+  void dispose() {
+    _apiKeyCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -41,7 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           // Appearance
-          const Text('Appearance',
+          const Text('Appearance (Calm Focus)',
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
           const SizedBox(height: 8),
           SegmentedButton<ThemeMode>(
@@ -52,6 +61,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
             selected: {themeProvider.themeMode},
             onSelectionChanged: (s) => themeProvider.setThemeMode(s.first),
+          ),
+
+          const Divider(height: 32),
+
+          // Cleo Mascot Body Color
+          const Text('Cleo Mascot Body Color',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          const SizedBox(height: 4),
+          Text(
+            'Pure White by default—tap any color to customize Cleo.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const CleoAvatar(size: 60, showHalo: true),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: ThemeProvider.cleoColorOptions.map((opt) {
+                    final selected = themeProvider.cleoBodyColor.toARGB32() ==
+                        opt.color.toARGB32();
+                    return GestureDetector(
+                      onTap: () => themeProvider.setCleoBodyColor(opt.color),
+                      child: Tooltip(
+                        message: opt.name,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: opt.color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selected
+                                  ? CalmFocusColors.midnightNavy
+                                  : theme.colorScheme.outline,
+                              width: selected ? 3 : 1.5,
+                            ),
+                          ),
+                          child: selected
+                              ? Icon(
+                                  Icons.check,
+                                  size: 18,
+                                  color: opt.color.computeLuminance() < 0.35
+                                      ? Colors.white
+                                      : CalmFocusColors.midnightNavy,
+                                )
+                              : null,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
           ),
 
           const Divider(height: 32),
@@ -126,15 +192,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const Divider(height: 32),
 
-          // Gemini API Key
-          const Text('Peachy AI (Gemini API Key)',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-          const SizedBox(height: 8),
+          // Cleo AI (Pre-Activated + Optional Override)
+          Row(
+            children: [
+              const Text('Cleo AI Assistant',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: CalmFocusColors.sageGreen.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'Ready Out-of-the-Box',
+                  style: TextStyle(
+                    color: CalmFocusColors.sageGreen,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Cleo works automatically with no setup required. Only paste a custom Gemini API key below if you want to use your own.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
           TextField(
             controller: _apiKeyCtrl,
             obscureText: _obscureKey,
             decoration: InputDecoration(
-              labelText: 'Paste Gemini API Key',
+              labelText: 'Custom Gemini API Key (Optional)',
               suffixIcon: IconButton(
                 icon: Icon(
                     _obscureKey ? Icons.visibility : Icons.visibility_off),
@@ -143,15 +234,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          FilledButton(
+          OutlinedButton(
             onPressed: () async {
-              await StorageService.saveGeminiApiKey(_apiKeyCtrl.text);
+              await StorageService.saveGeminiApiKey(_apiKeyCtrl.text.trim());
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Gemini API key saved securely!')),
+                const SnackBar(content: Text('Cleo AI key preference saved!')),
               );
             },
-            child: const Text('Save API Key'),
+            child: const Text('Save Custom Key'),
           ),
         ],
       ),
