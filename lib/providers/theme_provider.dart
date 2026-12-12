@@ -20,15 +20,37 @@ class ThemeProvider extends ChangeNotifier {
     CleoColorOption('Midnight Slate', Color(0xFF334155)),
   ];
 
-  ThemeMode _themeMode = StorageService.themeMode;
+  ThemeMode _themeMode = _parseThemeMode(StorageService.themeMode);
   Color _cleoBodyColor = Color(StorageService.cleoBodyColorValue);
 
   ThemeMode get themeMode => _themeMode;
   Color get cleoBodyColor => _cleoBodyColor;
 
+  static ThemeMode _parseThemeMode(String value) {
+    switch (value) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  static String _serializeThemeMode(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'light';
+      case ThemeMode.dark:
+        return 'dark';
+      case ThemeMode.system:
+        return 'system';
+    }
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
-    await StorageService.setThemeMode(mode);
+    await StorageService.setThemeMode(_serializeThemeMode(mode));
     notifyListeners();
   }
 
