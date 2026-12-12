@@ -21,7 +21,6 @@ class StorageService {
   static const _secureStorage = FlutterSecureStorage();
   static const _apiKeyStorageKey = 'gemini_api_key';
 static const String _cleoColorKey = 'cleo_body_color';
-static const String _cleoColorKey = 'cleo_body_color';
 
   static int get cleoBodyColorValue =>
       Hive.box(settingsBoxName).get(_cleoColorKey, defaultValue: 0xFFFFFFFF)
