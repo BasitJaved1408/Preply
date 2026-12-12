@@ -88,7 +88,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.chat_bubble_outline),
             selectedIcon: Icon(Icons.chat_bubble),
-            label: 'Peachy',
+            label: 'Cleo',
           ),
         ],
       ),
