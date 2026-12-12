@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'storage_service.dart';
 
 class GeminiService {
-  // Automatically injected at build time via GitHub Secret (--dart-define)
   static const String _bundledApiKey =
       String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
 
@@ -26,11 +25,11 @@ class GeminiService {
   }) async {
     final apiKey = await _resolveApiKey();
     if (apiKey.isEmpty) {
-      return 'Cleo is currently offline because no API key was bundled in this build. You can add one in Settings if needed.';
+      return 'Cleo is currently offline because no API key was bundled in this build.';
     }
 
     final systemPrompt = '''
-You are Cleo, the calm, friendly, intelligent AI study & productivity companion inside the Preply planner app.
+You are Cleo, the calm, friendly AI study & productivity companion inside the Preply planner app.
 Keep responses clear, concise, encouraging, and structured.
 Here is the user's current schedule and tasks:
 $plannerSummary
