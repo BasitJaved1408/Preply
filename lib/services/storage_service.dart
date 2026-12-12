@@ -21,14 +21,15 @@ class StorageService {
   static const _secureStorage = FlutterSecureStorage();
   static const _apiKeyStorageKey = 'gemini_api_key';
 static const String _cleoColorKey = 'cleo_body_color';
+static const String _cleoColorKey = 'cleo_body_color';
 
   static int get cleoBodyColorValue =>
-      _settingsBox.get(_cleoColorKey, defaultValue: 0xFFFFFFFF) as int;
+      Hive.box(settingsBoxName).get(_cleoColorKey, defaultValue: 0xFFFFFFFF)
+          as int;
 
   static Future<void> setCleoBodyColor(int colorValue) async {
-    await _settingsBox.put(_cleoColorKey, colorValue);
-  }
-  
+    await Hive.box(settingsBoxName).put(_cleoColorKey, colorValue);
+  }  
   /// Initialize Hive and open all local boxes
   static Future<void> init() async {
     await Hive.initFlutter();
