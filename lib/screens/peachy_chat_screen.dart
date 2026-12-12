@@ -45,9 +45,9 @@ class _PeachyChatScreenState extends State<PeachyChatScreen> {
       appBar: AppBar(
         title: const Row(
           children: [
-            PeachyAvatar(size: 38),
+            CleoAvatar(size: 40, showHalo: true),
             SizedBox(width: 10),
-            Text('Peachy AI'),
+            Text('Cleo AI'),
           ],
         ),
         actions: [
@@ -71,9 +71,9 @@ class _PeachyChatScreenState extends State<PeachyChatScreen> {
                     padding: EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
-                        PeachyAvatar(size: 34),
+                        CleoAvatar(size: 36),
                         SizedBox(width: 10),
-                        Text('Peachy is thinking... 🍊'),
+                        Text('Cleo is thinking...'),
                       ],
                     ),
                   );
@@ -94,11 +94,12 @@ class _PeachyChatScreenState extends State<PeachyChatScreen> {
                       color: msg.isUser
                           ? theme.colorScheme.primary
                           : theme.cardTheme.color,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                       border: msg.isUser
                           ? null
                           : Border.all(
-                              color: Colors.orange.withOpacity(0.25)),
+                              color: theme.colorScheme.outline,
+                            ),
                     ),
                     child: Text(
                       msg.text,
@@ -143,7 +144,7 @@ class _PeachyChatScreenState extends State<PeachyChatScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
                     decoration: const InputDecoration(
-                      hintText: 'Ask Peachy anything...',
+                      hintText: 'Ask Cleo anything...',
                     ),
                   ),
                 ),
