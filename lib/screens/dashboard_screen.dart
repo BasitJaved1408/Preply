@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/planner_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/peachy_avatar.dart';
 import '../widgets/summary_card.dart';
 import 'gym_screen.dart';
@@ -49,16 +50,19 @@ class DashboardScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Greeting Header Card
+          // Calm Focus Greeting Header Card with Floating Cleo Mascot
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFF7A00), Color(0xFFFF9E44)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(22),
+              color: CalmFocusColors.midnightNavy,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: CalmFocusColors.deepSlateBg.withValues(alpha: 0.12),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -67,34 +71,39 @@ class DashboardScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${_greeting()}! 👋',
+                        '${_greeting()}!',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         todayStr,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.92),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       InkWell(
                         onTap: () => onNavigateTab(4),
+                        borderRadius: BorderRadius.circular(12),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                              horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.22),
-                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.24),
+                            ),
                           ),
                           child: const Text(
-                            'Ask Peachy to plan today →',
+                            'Ask Cleo to plan today →',
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -106,15 +115,16 @@ class DashboardScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
                 GestureDetector(
                   onTap: () => onNavigateTab(4),
-                  child: const PeachyAvatar(size: 72),
+                  child: const CleoAvatar(size: 74, showHalo: true),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           Text(
             'Today\'s Overview',
             style: theme.textTheme.titleMedium
@@ -132,7 +142,9 @@ class DashboardScreen extends StatelessWidget {
                 ? '${nextAlarm.category}: ${nextAlarm.title}'
                 : 'Tap any section to schedule alarm reminders',
             icon: Icons.alarm_on,
-            accentColor: const Color(0xFFFF7A00),
+            accentColor: nextAlarm != null
+                ? CalmFocusColors.softCoral
+                : CalmFocusColors.midnightNavy,
           ),
 
           const SizedBox(height: 10),
@@ -148,7 +160,9 @@ class DashboardScreen extends StatelessWidget {
                       ? '${pendingAcademics.first.subject} (${DateFormat('MMM d').format(pendingAcademics.first.dueDateTime)})'
                       : 'All caught up!',
                   icon: Icons.assignment_late_outlined,
-                  accentColor: Colors.deepOrange,
+                  accentColor: pendingAcademics.isNotEmpty
+                      ? CalmFocusColors.softCoral
+                      : CalmFocusColors.sageGreen,
                   onTap: () => onNavigateTab(1),
                 ),
               ),
@@ -161,7 +175,9 @@ class DashboardScreen extends StatelessWidget {
                       ? pendingTodos.first.title
                       : 'Zero tasks pending',
                   icon: Icons.checklist_rounded,
-                  accentColor: Colors.amber.shade800,
+                  accentColor: pendingTodos.isNotEmpty
+                      ? CalmFocusColors.midnightNavy
+                      : CalmFocusColors.sageGreen,
                   onTap: () => onNavigateTab(2),
                 ),
               ),
@@ -180,7 +196,7 @@ class DashboardScreen extends StatelessWidget {
                 ? 'Stretch, hydrate, and recharge!'
                 : 'Session at ${todayGym.gymHour.toString().padLeft(2, '0')}:${todayGym.gymMinute.toString().padLeft(2, '0')} • Alarm rings 2h before',
             icon: Icons.fitness_center,
-            accentColor: Colors.orange.shade800,
+            accentColor: CalmFocusColors.sageGreen,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const GymScreen()),
