@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
 import 'storage_service.dart';
 
@@ -19,20 +20,51 @@ class GeminiService {
     return _bundledApiKey.trim();
   }
 
+  static String _buildPlannerContext() {
+    final buffer = StringBuffer();
+    final boxNames = [
+      StorageService.academicsBoxName,
+      StorageService.todosBoxName,
+      StorageService.gymBoxName,
+      StorageService.practiceBoxName,
+      StorageService.hobbiesBoxName,
+      StorageService.watchlistBoxName,
+    ];
+
+    for (final name in boxNames) {
+      if (Hive.isBoxOpen(name)) {
+        final box = Hive.box(name);
+        if (box.isNotEmpty) {
+          buffer.writeln('--- $name (${box.length} items) ---');
+          for (final item in box.values.take(15)) {
+            buffer.writeln(item.toString());
+          }
+        }
+      }
+    }
+    return buffer.isEmpty
+        ? 'No tasks or schedule items added yet.'
+        : buffer.toString();
+  }
+
+  static Future<String> askPeachy(String userMessage) =>
+      askCleo(userMessage: userMessage);
+
   static Future<String> askCleo({
     required String userMessage,
-    required String plannerSummary,
+    String? plannerSummary,
   }) async {
     final apiKey = await _resolveApiKey();
     if (apiKey.isEmpty) {
       return 'Cleo is currently offline because no API key was bundled in this build.';
     }
 
+    final contextSummary = plannerSummary ?? _buildPlannerContext();
     final systemPrompt = '''
 You are Cleo, the calm, friendly AI study & productivity companion inside the Preply planner app.
 Keep responses clear, concise, encouraging, and structured.
 Here is the user's current schedule and tasks:
-$plannerSummary
+$contextSummary
 ''';
 
     String lastError = 'Unable to connect right now.';
